@@ -16,7 +16,7 @@
     camera_frame: camera_frame
     tag_frame_prefix: tag_
     waypoints_file: ''
-    max_blind_time: 60.0
+    max_blind_time: 300.0
     start_delay: 1.0
     rate: 20.0
     min_cmd: 0.3

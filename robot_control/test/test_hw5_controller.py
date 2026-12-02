@@ -151,3 +151,10 @@ def test_a_lane_started_far_off_the_line_converges_without_stalling_in_re_aims()
     assert ctrl.done and ctrl.timeouts == 0
     assert since_kick < 30.0
     assert abs(y_at) < 0.03
+
+
+def test_with_no_tag_ever_it_gives_up_looking_after_a_while_and_still_finishes_the_sweep():
+    ctrl, pose, _ = run(sigma=lambda t: 0.08, since_tag=lambda t: t)
+    assert ctrl.done and not ctrl.stop_reason
+    assert ctrl.done_wp == len(LANES) - 1
+    assert ctrl.counts['relocalize'] > 0

@@ -7,8 +7,8 @@ TAGS = [(1.0, 1.3, -math.pi / 2), (1.0, 3.0, -math.pi / 2)]
 WAYPOINT = (1.5, 2.0)
 
 
-def decide(pose=(1.0, 1.0, 0.0), sigma=0.03, since_tag=1.0, tags=TAGS, attempt=0):
-    return arbitrate(pose, sigma, since_tag, WAYPOINT, tags, BOUNDS, attempt)
+def decide(pose=(1.0, 1.0, 0.0), sigma=0.03, since_tag=1.0, tags=TAGS, attempt=0, relocalize=True):
+    return arbitrate(pose, sigma, since_tag, WAYPOINT, tags, BOUNDS, attempt, relocalize)
 
 
 def test_with_a_healthy_estimate_inside_the_walls_the_robot_sweeps():
@@ -48,7 +48,14 @@ def test_a_few_centimetres_past_the_wall_is_tolerated_so_a_lane_on_the_inset_doe
 
 def test_a_lost_filter_stops_the_robot_whatever_else_is_true():
     assert decide(pose=(0.05, 1.5, 0.0), sigma=0.25).kind == 'stop'
-    assert decide(since_tag=50.0).kind == 'stop'
+
+
+def test_a_long_gap_alone_does_not_stop_the_robot_while_the_estimate_is_still_good():
+    assert decide(since_tag=200.0).kind == 'relocalize'
+
+
+def test_while_looking_for_tags_is_on_hold_the_robot_keeps_sweeping():
+    assert decide(since_tag=30.0, sigma=0.08, relocalize=False).kind == 'sweep'
 
 
 def test_each_failed_attempt_to_find_a_tag_moves_on_to_the_next_most_head_on_tag():

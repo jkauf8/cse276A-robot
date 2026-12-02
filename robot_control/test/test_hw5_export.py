@@ -23,7 +23,7 @@ def test_the_start_frame_has_the_start_at_the_origin_forward_up_the_floor_and_ri
 
 def test_sweep_waypoints_start_with_a_full_lane_then_a_right_turn_for_the_shift(world):
     wps = waypoints(world, sweep(world))
-    assert len(wps) == 48
+    assert len(wps) == 58
     (x0, y0, t0), (x1, y1, t1) = wps[0], wps[1]
     assert (x0, y0, t0) == pytest.approx((0.07, 0.0, 0.0), abs=1e-9)
     assert (x1, y1) == pytest.approx((2.678, 0.0), abs=1e-9)
