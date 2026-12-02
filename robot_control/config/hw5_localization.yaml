@@ -1,0 +1,29 @@
+# Tag positions are in the start frame: origin = where the robot starts, x = its facing, y = left.
+/**:
+  ros__parameters:
+    virtual_wall: [0.0, -2.8455, 2.803, 0.0]
+    tags:
+      ids: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+      x: [-0.1004, -0.1004, -0.1004, 0.687, 1.449, 2.211, 2.973, 2.973, 2.973, 2.211,
+        1.449, 0.687]
+      y: [-0.6795, -1.4415, -2.2035, -2.9655, -2.9655, -2.9655, -2.2035, -1.4415,
+        -0.6795, 0.0825, 0.0825, 0.0825]
+      z: [0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12]
+      yaw: [0.0, 0.0, 0.0, 1.5708, 1.5708, 1.5708, -3.1416, -3.1416, -3.1416, -1.5708,
+        -1.5708, -1.5708]
+    camera: {x: 0.01, y: 0.0, z: 0.125, pitch_deg: 0.0}
+    ekf: {gate: 1000.0}
+    camera_frame: camera_frame
+    tag_frame_prefix: tag_
+    waypoints_file: ''
+    max_blind_time: 300.0
+    start_delay: 1.0
+    rate: 20.0
+    min_cmd: 0.3
+    deadband: 0.1
+    min_turn_cmd: 0.38
+    turn_tol_deg: 5.0
+    reaim_tol_deg: 12.0
+    pos_tol: 0.03
+    final_checks: 2
+    log_dir: /home/ubuntu/hw5_logs
