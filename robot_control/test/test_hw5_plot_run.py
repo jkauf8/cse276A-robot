@@ -22,9 +22,9 @@ def test_the_log_poses_come_back_in_the_floor_frame(world, tmp_path):
     write_log(log, [(0.05, 0.0, 0.0), (0.10, 1.0, 0.0), (0.15, 0.0, -1.0)])
     t, points = load_path(log, world)
     assert t == [0.05, 0.10, 0.15]
-    assert points[0] == pytest.approx((0.15, 0.15))
-    assert points[1] == pytest.approx((0.15, 1.15))  # one metre ahead of the start mark is one metre up the floor
-    assert points[2] == pytest.approx((1.15, 0.15))  # one metre to its right is one metre along the floor
+    assert points[0] == pytest.approx((0.0825, 0.075))  # the corner start
+    assert points[1] == pytest.approx((0.0825, 1.075))  # one metre ahead of the start is one metre up the floor
+    assert points[2] == pytest.approx((1.0825, 0.075))  # one metre to its right is one metre along the floor
 
 
 def test_coverage_grows_over_time_and_ends_at_the_area_the_path_swept(world, tmp_path):

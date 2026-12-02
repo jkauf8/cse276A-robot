@@ -5,7 +5,7 @@ from dataclasses import dataclass
 SIGMA_RELOC = 0.07
 GAP_RELOC = 20.0
 SIGMA_STOP = 0.20
-BOUND_TOL = 0.05
+BOUND_TOL = 0.03
 TAG_RANGE = (1.0, 2.8)  # m, closer tags are too close to see and farther ones are lost in the poor light
 TAG_MAX_ANGLE = math.radians(50)
 

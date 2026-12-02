@@ -14,9 +14,9 @@ landmarks:
   9: [0.0, 2.286]     # left wall, y decreasing
   10: [0.0, 1.524]
   11: [0.0, 0.762]
-inset: 0.15           # virtual wall, this far inside the left and right walls
-end_inset: 0.22       # the same for the top and bottom walls, farther so the robot stops short of the end tags
+inset: 0.12           # virtual wall, this far inside the left and right walls (body edge 3.75 cm from the wall)
+end_inset: 0.17       # the same for the top and bottom walls, farther so the robot stops short of the end tags
 lane_spacing: 0.12    # requested spacing between sweep lanes
 body_width: 0.165     # robot width
-start: [0.15, 0.15]   # the start mark, 15 cm in from the left and bottom walls
+start: [0.0825, 0.075]   # the corner: the robot's left side and back flush with the left and bottom tape
 start_heading_deg: 90 # facing the top wall, lanes run along y

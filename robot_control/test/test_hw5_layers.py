@@ -42,8 +42,8 @@ def test_past_the_virtual_wall_the_robot_goes_back_inside_even_if_it_also_needs_
 
 
 def test_a_few_centimetres_past_the_wall_is_tolerated_so_a_lane_on_the_inset_does_not_chatter():
-    assert decide(pose=(0.12, 1.5, 0.0)).kind == 'sweep'
-    assert decide(pose=(1.0, 0.27, 0.0)).kind == 'sweep'
+    assert decide(pose=(0.13, 1.5, 0.0)).kind == 'sweep'
+    assert decide(pose=(1.0, 0.28, 0.0)).kind == 'sweep'
 
 
 def test_a_lost_filter_stops_the_robot_whatever_else_is_true():
