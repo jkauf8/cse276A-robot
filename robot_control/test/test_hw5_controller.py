@@ -138,3 +138,26 @@ def test_a_lane_started_off_the_line_is_back_on_it_within_two_centimetres_by_one
             y_at = pose[1]
     assert ctrl.done
     assert abs(y_at) < 0.02
+
+
+def test_a_lane_started_far_off_the_line_converges_without_stalling_in_re_aims():
+    ctrl = CoverageController(make_controller([(0.0, 0.0, 0.0), (2.5, 0.0, 0.0)]), make_controller, TAGS, (-1, -1, 3, 1))
+    pose = [0.0, 0.0, 0.0]
+    t, kicked, y_at, t_kick = 0.0, False, None, None
+    for _ in range(4000):
+        if ctrl.done:
+            break
+        t += DT
+        if not kicked and ctrl.phase == 'drive':
+            pose[1] -= 0.25  # a tag fix moved the estimate 25 cm sideways, as in lanes 14 and 16 of the full run
+            kicked, t_kick = True, t
+        left, right = ctrl.step(tuple(pose), t, 0.03, 1.0)
+        v, w = (left + right) / 2, (right - left) / 0.3
+        pose[0] += v * math.cos(pose[2]) * DT
+        pose[1] += v * math.sin(pose[2]) * DT
+        pose[2] += w * DT
+        if kicked and y_at is None and pose[0] >= 2.0:
+            y_at = pose[1]
+    assert ctrl.done and ctrl.timeouts == 0
+    assert t - t_kick < 30.0  # the full run lost 60 s per lane to the timeout
+    assert abs(y_at) < 0.03

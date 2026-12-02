@@ -5,6 +5,7 @@ from collections import Counter
 from hw5_coverage.layers import arbitrate
 
 LOOKAHEAD = 0.4  # m, aim this far ahead along the lane, so a lane started off the line is back on it within about a metre
+MAX_APPROACH = math.radians(10)  # steepest angle to rejoin the lane at, kept under the controller's 12 degree re-aim limit
 
 
 class CoverageController:
@@ -70,10 +71,12 @@ class CoverageController:
         if i >= len(self.targets):
             return
         gx, gy, theta = self.targets[i]
-        if self.sweep.phase == 'drive' and i > 0:
+        if self.sweep.phase in ('face', 'drive') and i > 0:
             sx, sy, _ = self.targets[i - 1]
             length = math.hypot(gx - sx, gy - sy)
             ux, uy = (gx - sx) / length, (gy - sy) / length
-            along = min(max((pose[0] - sx) * ux + (pose[1] - sy) * uy, 0.0) + LOOKAHEAD, length)
-            gx, gy = sx + along * ux, sy + along * uy
+            along = max((pose[0] - sx) * ux + (pose[1] - sy) * uy, 0.0)
+            off = abs((pose[0] - sx) * uy - (pose[1] - sy) * ux)
+            ahead = min(along + max(LOOKAHEAD, off / math.tan(MAX_APPROACH)), length)
+            gx, gy = sx + ahead * ux, sy + ahead * uy
         self.sweep.waypoints[i] = (gx, gy, theta)
