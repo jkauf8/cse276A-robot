@@ -10,6 +10,7 @@ class World:
     arena: float
     landmarks: dict
     inset: float
+    end_inset: float
     spacing: float
     body: float
     start: tuple
@@ -21,5 +22,5 @@ def load_world(path):
         cfg = yaml.safe_load(f)
     return World(arena=cfg['arena'],
                  landmarks={int(i): tuple(p) for i, p in cfg['landmarks'].items()},
-                 inset=cfg['inset'], spacing=cfg['lane_spacing'], body=cfg['body_width'],
+                 inset=cfg['inset'], end_inset=cfg['end_inset'], spacing=cfg['lane_spacing'], body=cfg['body_width'],
                  start=tuple(cfg['start']), start_heading=math.radians(cfg['start_heading_deg']))

@@ -27,7 +27,7 @@ class CoverageNode(LocalizationNode):
                               pos_tol=param('pos_tol'), final_checks=param('final_checks'),
                               min_turn_cmd=param('min_turn_cmd'))
 
-        tags = [t[:2] for t in self.ekf.tag_map.values()]
+        tags = [(t[0], t[1], t[3]) for t in self.ekf.tag_map.values()]  # x, y, yaw
         self.ctrl = CoverageController(make_controller(self.ctrl.waypoints), make_controller, tags,
                                        tuple(param('virtual_wall')), feed=self.feed)
 

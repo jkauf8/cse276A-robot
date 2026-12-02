@@ -12,6 +12,10 @@ from hw5_coverage.sweep import lanes
 from hw5_coverage.world import load_world
 
 
+def sweep(world):
+    return lanes(world.arena, world.inset, world.spacing, world.end_inset)
+
+
 def waypoints(world, points):
     pts = [to_start_frame(world, p) for p in points]
     thetas = [math.atan2(b[1] - a[1], b[0] - a[0]) for a, b in zip(pts, pts[1:])]
@@ -28,7 +32,9 @@ def write_localization_yaml(path, world):
     ids = sorted(world.landmarks)
     pos = [to_start_frame(world, world.landmarks[i]) for i in ids]
     yaw = [wrap(_inward_normal(world, world.landmarks[i]) - world.start_heading) for i in ids]
-    corners = [to_start_frame(world, (c, c)) for c in (world.inset, world.arena - world.inset)]
+    corners = [to_start_frame(world, (world.inset, world.end_inset)),
+               to_start_frame(world, (world.arena - world.inset, world.arena - world.end_inset)),
+               to_start_frame(world, world.start)]  # the start mark is inside the wall too
     wall = [min(c[0] for c in corners), min(c[1] for c in corners), max(c[0] for c in corners), max(c[1] for c in corners)]
     params = {
         'virtual_wall': [round(v, 4) for v in wall],
@@ -37,7 +43,7 @@ def write_localization_yaml(path, world):
         'camera': {'x': 0.01, 'y': 0.0, 'z': 0.125, 'pitch_deg': 0.0},
         'ekf': {'gate': 1000.0},  # tight gate rejects every detection
         'camera_frame': 'camera_frame', 'tag_frame_prefix': 'tag_', 'waypoints_file': '',
-        'max_blind_time': 30.0, 'start_delay': 1.0, 'rate': 20.0, 'min_cmd': 0.30, 'deadband': 0.10,
+        'max_blind_time': 60.0, 'start_delay': 1.0, 'rate': 20.0, 'min_cmd': 0.30, 'deadband': 0.10,
         'min_turn_cmd': 0.38, 'turn_tol_deg': 5.0, 'reaim_tol_deg': 12.0, 'pos_tol': 0.03, 'final_checks': 2,
         'log_dir': '/home/ubuntu/hw5_logs',
     }
@@ -48,7 +54,7 @@ def write_localization_yaml(path, world):
 
 def main():
     world = load_world(os.path.join(CONFIG, 'hw5_world.yaml'))
-    points = lanes(world.arena, world.inset, world.spacing)
+    points = sweep(world)
     write_waypoints(os.path.join(CONFIG, 'hw5_sweep.txt'), waypoints(world, points))
     write_localization_yaml(os.path.join(CONFIG, 'hw5_localization.yaml'), world)
     print(f'{len(points)} waypoints, estimated time {duration(points, world.start_heading):.0f} s')

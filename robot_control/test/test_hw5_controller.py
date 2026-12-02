@@ -6,7 +6,7 @@ from robot_control.hw5_controller import CoverageController
 DT = 0.05
 HALF_TRACK = 0.3 / 2
 BOUNDS = (0.2, 0.2, 0.8, 0.8)
-TAGS = [(0.5, 1.5), (0.5, -0.5)]
+TAGS = [(0.5, 1.7, -math.pi / 2), (0.5, -1.6, math.pi / 2)]  # x, y, yaw. From (0.2, 0.2), the one behind is 9.6 degrees off head-on, the one ahead 11.3
 LANES = [(0.2, 0.2), (0.2, 0.8), (0.5, 0.8), (0.5, 0.2), (0.8, 0.2), (0.8, 0.8)]
 
 
@@ -69,14 +69,14 @@ def test_when_the_estimate_jumps_past_the_wall_the_robot_comes_back_inside_and_s
 
 
 def test_with_no_tag_in_view_the_robot_turns_to_face_one_and_then_resumes_the_sweep():
-    ctrl, pose, trace = run(since_tag=lambda t: 8.0 if t < 10.0 else 1.0)
+    ctrl, pose, trace = run(since_tag=lambda t: 21.0 if t < 10.0 else 1.0)
     assert ctrl.done
     assert ctrl.counts['relocalize'] > 0
     assert math.dist(pose[:2], LANES[-1]) < 0.05
     assert ctrl.sweep.timeouts == 0
-    # the nearest tag at least 0.6 m away from (0.2, 0.2) is (0.5, -0.5), behind the robot
+    # the most head-on tag in range from (0.2, 0.2) is the one at (0.5, -1.6), behind the robot
     _, x, y, theta = min(trace, key=lambda r: abs(r[0] - 9.5))
-    want = math.atan2(-0.5 - y, 0.5 - x)
+    want = math.atan2(-1.6 - y, 0.5 - x)
     assert abs(math.remainder(theta - want, 2 * math.pi)) < 0.15
 
 
@@ -90,14 +90,14 @@ def test_a_lost_filter_stops_the_robot_for_good_and_says_why():
 
 
 def test_if_the_first_tag_never_shows_up_the_robot_tries_the_next_one():
-    ctrl, pose, trace = run(since_tag=lambda t: 8.0 if t < 17.0 else 1.0)
+    ctrl, pose, trace = run(since_tag=lambda t: 21.0 if t < 17.0 else 1.0)
 
     def faced(tag):  # dwelling on it for a second, not just spinning past it
         ticks = sum(1 for t, x, y, th in trace
                     if t < 17.0 and abs(math.remainder(th - math.atan2(tag[1] - y, tag[0] - x), 2 * math.pi)) < 0.15)
         return ticks >= 20
 
-    assert faced((0.5, -0.5)) and faced((0.5, 1.5))
+    assert faced((0.5, -1.6)) and faced((0.5, 1.7))
     assert ctrl.done
 
 
@@ -109,7 +109,7 @@ def test_the_node_can_drive_it_like_the_plain_controller_and_log_which_layer_is_
     ctrl.step(pose, 0.1)
     assert ctrl.phase == ctrl.sweep.phase and ctrl.i == 0 and ctrl.done_wp == -1
     assert (ctrl.timeouts, ctrl.reaims) == (0, 0)
-    state['since_tag'] = 8.0
+    state['since_tag'] = 21.0
     ctrl.step(pose, 0.2)
     assert ctrl.phase == 'relocalize'
     state['sigma'] = 0.25

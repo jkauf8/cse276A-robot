@@ -1,7 +1,7 @@
 # Tag positions are in the start frame: origin = where the robot starts, x = its facing, y = left.
 /**:
   ros__parameters:
-    virtual_wall: [0.0, -2.748, 2.748, 0.0]
+    virtual_wall: [0.0, -2.748, 2.678, 0.0]
     tags:
       ids: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
       x: [-0.15, -0.15, -0.15, 0.612, 1.374, 2.136, 2.898, 2.898, 2.898, 2.136, 1.374,
@@ -16,7 +16,7 @@
     camera_frame: camera_frame
     tag_frame_prefix: tag_
     waypoints_file: ''
-    max_blind_time: 30.0
+    max_blind_time: 60.0
     start_delay: 1.0
     rate: 20.0
     min_cmd: 0.3
