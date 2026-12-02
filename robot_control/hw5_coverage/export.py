@@ -43,7 +43,7 @@ def write_localization_yaml(path, world):
         'camera': {'x': 0.01, 'y': 0.0, 'z': 0.125, 'pitch_deg': 0.0},
         'ekf': {'gate': 1000.0},  # tight gate rejects every detection
         'camera_frame': 'camera_frame', 'tag_frame_prefix': 'tag_', 'waypoints_file': '',
-        'max_blind_time': 300.0, 'start_delay': 1.0, 'rate': 20.0, 'min_cmd': 0.30, 'deadband': 0.10,
+        'max_blind_time': 300.0, 'start_delay': 4.0, 'start_sigma': [0.05, 0.05, 0.05], 'rate': 20.0, 'min_cmd': 0.30, 'deadband': 0.10,
         'min_turn_cmd': 0.38, 'turn_tol_deg': 5.0, 'reaim_tol_deg': 12.0, 'pos_tol': 0.03, 'final_checks': 2,
         'log_dir': '/home/ubuntu/hw5_logs',
     }

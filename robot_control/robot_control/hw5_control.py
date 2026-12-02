@@ -2,6 +2,7 @@
 import math
 import time
 
+import numpy as np
 import rclpy
 from rclpy.signals import SignalHandlerOptions
 
@@ -16,6 +17,7 @@ class CoverageNode(LocalizationNode):
         super().__init__()
         self.declare_parameter('min_turn_cmd', 0.38)
         self.declare_parameter('virtual_wall', [0.0, 0.0, 0.0, 0.0])
+        self.declare_parameter('start_sigma', [0.01, 0.01, 0.01])  # m, m, rad
 
         def param(name):
             return self.get_parameter(name).value
@@ -27,6 +29,7 @@ class CoverageNode(LocalizationNode):
                               pos_tol=param('pos_tol'), final_checks=param('final_checks'),
                               min_turn_cmd=param('min_turn_cmd'))
 
+        self.ekf.P = np.diag(np.square(param('start_sigma')))  # HW2's 1 cm start trusts a hand placement too much to correct it
         tags = [(t[0], t[1], t[3]) for t in self.ekf.tag_map.values()]
         self.ctrl = CoverageController(make_controller(self.ctrl.waypoints), make_controller, tags,
                                        tuple(param('virtual_wall')), feed=self.feed)
