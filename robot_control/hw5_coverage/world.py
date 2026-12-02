@@ -1,4 +1,3 @@
-"""The HW5 world from config/hw5_world.yaml, in the floor frame."""
 import math
 from dataclasses import dataclass
 

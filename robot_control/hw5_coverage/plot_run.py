@@ -1,4 +1,3 @@
-"""Laptop plots of one real run from its log: estimated trajectory, covered floor, coverage over time (numpy, matplotlib)."""
 import argparse
 import csv
 import os
@@ -19,8 +18,8 @@ from hw5_coverage.sweep import lanes  # noqa: E402
 from hw5_coverage.world import load_world  # noqa: E402
 
 GREEN, ORANGE = '#3aa17e', '#d9782d'
-MAX_LEG = 0.25  # m, the robot moves at most 0.11 m between samples, so a longer leg is a tag fix moving the estimate
-MAX_TICK = 0.1  # m, the robot moves at most 0.03 m per tick
+MAX_LEG = 0.25
+MAX_TICK = 0.1
 
 
 def load_path(csv_path, world):
@@ -60,7 +59,7 @@ def plot_trajectory(world, t, points, out):
     fig, ax = plt.subplots(figsize=(7, 7))
     draw_floor(ax, world)
     segments = np.stack([points[:-1], points[1:]], axis=1)
-    driven = np.hypot(*(segments[:, 1] - segments[:, 0]).T) <= MAX_TICK  # leave out the tag-fix jumps
+    driven = np.hypot(*(segments[:, 1] - segments[:, 0]).T) <= MAX_TICK
     lines = LineCollection(segments[driven], array=np.array(t[:-1])[driven], cmap='viridis', lw=1.2)
     ax.add_collection(lines)
     ax.plot(*points[-1], '*', color='tab:red', ms=14, label='end')

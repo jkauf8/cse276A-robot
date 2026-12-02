@@ -2,7 +2,7 @@ import math
 
 from hw5_coverage.layers import arbitrate
 
-BOUNDS = (0.15, 0.30, 2.898, 2.50)  # x0, y0, x1, y1, not a square so the axes cannot be mixed up
+BOUNDS = (0.15, 0.30, 2.898, 2.50)
 TAGS = [(1.0, 1.3, -math.pi / 2), (1.0, 3.0, -math.pi / 2)]
 WAYPOINT = (1.5, 2.0)
 
@@ -28,7 +28,7 @@ def test_a_long_gap_or_a_growing_uncertainty_sends_the_robot_to_face_a_tag_it_ca
 
 
 def test_at_the_top_end_of_lane_16_it_picks_a_tag_it_can_see_and_not_the_one_beside_it_seen_edge_on():
-    tags = [(2.136, -2.898, math.pi / 2), (2.898, -1.374, -math.pi), (2.136, 0.15, -math.pi / 2), (1.374, 0.15, -math.pi / 2)]  # tags 5, 7, 9, 10
+    tags = [(2.136, -2.898, math.pi / 2), (2.898, -1.374, -math.pi), (2.136, 0.15, -math.pi / 2), (1.374, 0.15, -math.pi / 2)]
     action = arbitrate((2.678, -2.02, 3.06), 0.03, 21.0, WAYPOINT, tags, (0.0, -2.748, 2.678, 0.0))
     assert action.kind == 'relocalize'
     assert abs(action.heading - 1.8135) < 0.01

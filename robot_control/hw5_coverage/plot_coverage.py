@@ -1,4 +1,3 @@
-"""Laptop plot of coverage over time for the sweep and the random bounce (numpy, matplotlib)."""
 import argparse
 import os
 import sys

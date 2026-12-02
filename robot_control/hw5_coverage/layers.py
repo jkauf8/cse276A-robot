@@ -1,4 +1,3 @@
-"""Behavior layers in priority order (Lecture 16, subsumption): stop, return_inside, relocalize, sweep."""
 import math
 from dataclasses import dataclass
 

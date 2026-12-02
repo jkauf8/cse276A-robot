@@ -25,7 +25,6 @@ def sweep_waypoints():
 
 
 def run(sigma=lambda t: 0.03, since_tag=lambda t: 1.0, pose_jump=None, limit=4000):
-    """Drive a unicycle through the coverage controller. pose_jump(t) may return (dx, dy) to move the estimate."""
     ctrl = CoverageController(make_controller(sweep_waypoints()), make_controller, TAGS, BOUNDS)
     pose = [0.2, 0.2, math.pi / 2]
     t, trace = 0.0, []
@@ -74,7 +73,6 @@ def test_with_no_tag_in_view_the_robot_turns_to_face_one_and_then_resumes_the_sw
     assert ctrl.counts['relocalize'] > 0
     assert math.dist(pose[:2], LANES[-1]) < 0.05
     assert ctrl.sweep.timeouts == 0
-    # the most head-on tag in range from (0.2, 0.2) is the one at (0.5, -1.6), behind the robot
     _, x, y, theta = min(trace, key=lambda r: abs(r[0] - 9.5))
     want = math.atan2(-1.6 - y, 0.5 - x)
     assert abs(math.remainder(theta - want, 2 * math.pi)) < 0.15
@@ -92,7 +90,7 @@ def test_a_lost_filter_stops_the_robot_for_good_and_says_why():
 def test_if_the_first_tag_never_shows_up_the_robot_tries_the_next_one():
     ctrl, pose, trace = run(since_tag=lambda t: 21.0 if t < 17.0 else 1.0)
 
-    def faced(tag):  # dwelling on it for a second, not just spinning past it
+    def faced(tag):
         ticks = sum(1 for t, x, y, th in trace
                     if t < 17.0 and abs(math.remainder(th - math.atan2(tag[1] - y, tag[0] - x), 2 * math.pi)) < 0.15)
         return ticks >= 20
@@ -118,7 +116,6 @@ def test_the_node_can_drive_it_like_the_plain_controller_and_log_which_layer_is_
 
 
 def drive_a_lane_after_a_kick(kick_y, kick_heading, read_at_x):
-    """Start a 2.5 m lane, kick the estimate once driving begins, and return the controller, the time since the kick and y at read_at_x."""
     ctrl = CoverageController(make_controller([(0.0, 0.0, 0.0), (2.5, 0.0, 0.0)]), make_controller, TAGS, (-1, -1, 3, 1))
     pose = [0.0, 0.0, 0.0]
     t, t_kick, y_at = 0.0, None, None

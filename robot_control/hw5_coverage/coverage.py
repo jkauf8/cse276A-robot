@@ -1,4 +1,3 @@
-"""Grid of floor cells the robot body has passed over (the approximate cell decomposition of Lecture 12)."""
 import numpy as np
 
 

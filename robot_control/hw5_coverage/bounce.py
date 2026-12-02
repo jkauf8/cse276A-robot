@@ -1,4 +1,3 @@
-"""Random-bounce baseline. The robot wanders straight and, at the virtual wall, turns to a random heading that points back in."""
 import math
 import random
 

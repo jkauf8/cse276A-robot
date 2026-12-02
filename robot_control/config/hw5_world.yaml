@@ -1,22 +1,21 @@
 # HW5 world (m). Origin = bottom-left corner of the 10 ft square, x along the bottom wall (right), y along the left wall (up).
-# 12 AprilTags, 3 per wall at 1/4, 1/2 and 3/4 of the wall, centred 0.12 m high and facing inward. Replace with tape-measured values.
-arena: 3.048          # side of the square (10 ft)
+arena: 3.048
 landmarks:
-  0: [0.762, -0.0254] # bottom wall, x increasing, set back 1 in from the tape
+  0: [0.762, -0.0254] # set back 1 in from the tape
   1: [1.524, -0.0254]
   2: [2.286, -0.0254]
-  3: [3.048, 0.762]   # right wall, y increasing
+  3: [3.048, 0.762]
   4: [3.048, 1.524]
   5: [3.048, 2.286]
-  6: [2.286, 3.048]   # top wall, x decreasing
+  6: [2.286, 3.048]
   7: [1.524, 3.048]
   8: [0.762, 3.048]
-  9: [0.0, 2.286]     # left wall, y decreasing
+  9: [0.0, 2.286]
   10: [0.0, 1.524]
   11: [0.0, 0.762]
-inset: 0.12           # virtual wall, this far inside the left and right walls (body edge 3.75 cm from the wall)
-end_inset: 0.17       # the same for the top and bottom walls, farther so the robot stops short of the end tags
-lane_spacing: 0.12    # requested spacing between sweep lanes
-body_width: 0.165     # robot width
+inset: 0.12
+end_inset: 0.17       # farther, so the robot stops short of the end tags
+lane_spacing: 0.12
+body_width: 0.165
 start: [0.0825, 0.075]   # the corner: the robot's left side and back flush with the left and bottom tape
-start_heading_deg: 90 # facing the top wall, lanes run along y
+start_heading_deg: 90

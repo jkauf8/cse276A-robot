@@ -1,21 +1,17 @@
 #!/usr/bin/env bash
 # Starts the HW5 (coverage sweep) nodes on the robot, each in its own tmux window (camera, tags, params, motors, run).
-# Put the robot on the start mark (15 cm in from the left and bottom walls), wheel midpoint on the mark, facing the top wall.
 #   ./run_hw5.sh          start the sweep; the run window waits for Enter
 #   ./run_hw5.sh build    git pull and colcon build, then start
 #   ./run_hw5.sh stop     stop the robot and close everything
-#   ./run_hw5.sh look     count tag detections for 8 s (starts the camera and tags itself if they are not running; a later normal run replaces that session)
-# A session that is already running is stopped and replaced.
-# tmux: Ctrl-b then 0-4 switches windows, Ctrl-b d leaves, "tmux attach -t hw5" comes back
+#   ./run_hw5.sh look     count tag detections for 8 s
 WS=${WS:-$HOME/ros2_ws}
 REPO=$(dirname "$(readlink -f "$0")")
 CONFIG=${CONFIG:-hw5_localization.yaml}
 TAG_SIZE=${TAG_SIZE:-0.16}
-DECIMATE=${DECIMATE:-1.0}  # set live because an old installed config may still say 2.0
+DECIMATE=${DECIMATE:-1.0}
 SESSION=hw5
 SRC="source /opt/ros/jazzy/setup.bash && source $WS/install/setup.bash"
 
-# camera, tags and params windows; the caller creates the session with its first window named camera
 start_camera_tags() {
   tmux send-keys -t $SESSION:camera "$SRC && ros2 launch robot_vision_camera robot_vision_camera.launch.py" Enter
   sleep 4

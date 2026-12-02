@@ -1,20 +1,19 @@
-"""Subsumption layers around the HW2 controller. The sweep drives, and higher layers take over when they must."""
 import math
 from collections import Counter
 
 from hw5_coverage.layers import arbitrate
 
 LOOKAHEAD = 0.4
-MAX_APPROACH = math.radians(10)  # steepest angle to rejoin the lane at, kept under the controller's 12 degree re-aim limit
-LOOK_BUDGET = 15.0  # s spent looking for a tag before giving up and sweeping on
-LOOK_COOLDOWN = 20.0  # s of sweeping before it may look again
+MAX_APPROACH = math.radians(10)
+LOOK_BUDGET = 15.0
+LOOK_COOLDOWN = 20.0
 
 
 class CoverageController:
     def __init__(self, sweep, make_controller, tags, bounds, feed=None):
         self.sweep, self.make_controller, self.tags, self.bounds = sweep, make_controller, tags, bounds
-        self.targets = list(sweep.waypoints)  # the real waypoints, the sweep's own list gets a moving aim point while driving
-        self.feed = feed  # returns (sigma, seconds since a tag), so the node can keep calling step(pose, t)
+        self.targets = list(sweep.waypoints)
+        self.feed = feed
         self.layer = 'sweep'
         self.counts = Counter()
         self.stop_reason = ''
@@ -25,7 +24,7 @@ class CoverageController:
         self.no_look_until = 0.0
         self.override_start = 0.0
         self.hold_start = None
-        self.lost = 0.0  # total time the sweep spent suppressed, so its clocks and timeouts ignore it
+        self.lost = 0.0
 
     @property
     def done(self):
@@ -45,7 +44,7 @@ class CoverageController:
             sigma, since_tag = self.feed()
         waypoint = self.sweep.waypoints[min(self.sweep.i, len(self.sweep.waypoints) - 1)][:2]
         if self.override is not None and self.override.done and self.override_kind == 'relocalize':
-            self.attempt += 1  # it turned to face the tag and still saw nothing
+            self.attempt += 1
         action = arbitrate(pose, sigma, since_tag, waypoint, self.tags, self.bounds, self.attempt, t >= self.no_look_until)
         if action.kind != 'relocalize':
             self.look_start = None
@@ -69,7 +68,7 @@ class CoverageController:
         if self.hold_start is None:
             self.hold_start = t
         if self.override is None or self.override.done:
-            target = action.target or pose[:2]  # relocalize turns in place
+            target = action.target or pose[:2]
             heading = action.heading
             if heading is None:
                 heading = math.atan2(waypoint[1] - target[1], waypoint[0] - target[0])

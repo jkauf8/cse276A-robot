@@ -1,4 +1,3 @@
-"""Run a sweep through the coverage grid with a bounded sideways error on each lane."""
 import math
 import random
 

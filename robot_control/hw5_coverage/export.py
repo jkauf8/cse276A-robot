@@ -1,4 +1,3 @@
-"""Write the HW5 sweep waypoints and tag map in the start frame, which is what the HW2 filter and controller use."""
 import math
 import os
 
@@ -34,14 +33,14 @@ def write_localization_yaml(path, world):
     yaw = [wrap(_inward_normal(world, world.landmarks[i]) - world.start_heading) for i in ids]
     corners = [to_start_frame(world, (world.inset, world.end_inset)),
                to_start_frame(world, (world.arena - world.inset, world.arena - world.end_inset)),
-               to_start_frame(world, world.start)]  # the start mark is inside the wall too
+               to_start_frame(world, world.start)]
     wall = [min(c[0] for c in corners), min(c[1] for c in corners), max(c[0] for c in corners), max(c[1] for c in corners)]
     params = {
         'virtual_wall': [round(v, 4) for v in wall],
         'tags': {'ids': ids, 'x': [round(p[0], 4) for p in pos], 'y': [round(p[1], 4) for p in pos],
                  'z': [0.12] * len(ids), 'yaw': [round(a, 4) for a in yaw]},
         'camera': {'x': 0.01, 'y': 0.0, 'z': 0.125, 'pitch_deg': 0.0},
-        'ekf': {'gate': 1000.0},  # tight gate rejects every detection
+        'ekf': {'gate': 1000.0},
         'camera_frame': 'camera_frame', 'tag_frame_prefix': 'tag_', 'waypoints_file': '',
         'max_blind_time': 300.0, 'start_delay': 1.0, 'rate': 20.0, 'min_cmd': 0.30, 'deadband': 0.10,
         'min_turn_cmd': 0.38, 'turn_tol_deg': 5.0, 'reaim_tol_deg': 12.0, 'pos_tol': 0.03, 'final_checks': 2,

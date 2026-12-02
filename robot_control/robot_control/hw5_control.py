@@ -1,4 +1,3 @@
-"""ROS node for HW5. The HW2 localization node drives a coverage sweep, with behavior layers on top."""
 import math
 import time
 
