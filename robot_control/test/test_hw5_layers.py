@@ -27,11 +27,19 @@ def test_a_long_gap_or_a_growing_uncertainty_sends_the_robot_to_face_a_tag_it_ca
         assert abs(action.heading - math.pi / 2) < 1e-9
 
 
-def test_at_the_top_end_of_lane_16_it_picks_a_tag_it_can_see_and_not_the_one_beside_it_seen_edge_on():
+def test_at_the_top_end_of_lane_16_it_turns_to_the_nearest_tag_it_can_see_and_not_the_one_beside_it_seen_edge_on():
     tags = [(2.136, -2.898, math.pi / 2), (2.898, -1.374, -math.pi), (2.136, 0.15, -math.pi / 2), (1.374, 0.15, -math.pi / 2)]  # tags 5, 7, 9, 10
     action = arbitrate((2.678, -2.02, 3.06), 0.03, 21.0, WAYPOINT, tags, (0.0, -2.748, 2.678, 0.0))
     assert action.kind == 'relocalize'
-    assert abs(action.heading - 1.8135) < 0.01
+    assert abs(action.heading - math.atan2(-2.898 + 2.02, 2.136 - 2.678)) < 1e-9  # tag 5, where the robot did see tags 4 and 5
+
+
+def test_from_the_start_corner_it_turns_to_the_top_wall_tags_it_saw_from_3_to_3_6_m_at_the_start():
+    tags = [(2.898, -2.136, -math.pi), (2.898, -1.374, -math.pi), (2.898, -0.612, -math.pi),
+            (1.374, 0.15, -math.pi / 2), (-0.15, -1.374, 0.0), (3.9, -0.03, -math.pi)]  # tags 6, 7, 8, 10, 1, one 3.8 m off
+    action = arbitrate((0.08, -0.03, 2.3), 0.03, 21.0, WAYPOINT, tags, (0.0, -2.748, 2.678, 0.0))
+    assert action.kind == 'relocalize'
+    assert abs(action.heading - math.atan2(-0.612 + 0.03, 2.898 - 0.08)) < 1e-9  # tag 8, 2.88 m away
 
 
 def test_past_the_virtual_wall_the_robot_goes_back_inside_even_if_it_also_needs_a_tag():

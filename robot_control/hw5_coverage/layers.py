@@ -6,7 +6,7 @@ SIGMA_RELOC = 0.07
 GAP_RELOC = 20.0
 SIGMA_STOP = 0.20
 BOUND_TOL = 0.05
-TAG_RANGE = (1.0, 2.8)  # m, closer tags are too close to see and farther ones are lost in the poor light
+TAG_RANGE = (1.0, 3.6)  # m, closer tags are too close to see and farther ones are lost in the poor light
 TAG_MAX_ANGLE = math.radians(50)
 
 
@@ -32,7 +32,10 @@ def arbitrate(pose, sigma, since_tag, waypoint, tags, bounds, attempt=0, relocal
     if relocalize and (sigma > SIGMA_RELOC or since_tag > GAP_RELOC):
         in_view = [t for t in tags if TAG_RANGE[0] <= math.dist((x, y), t[:2]) <= TAG_RANGE[1]
                    and viewing_angle(x, y, t) <= TAG_MAX_ANGLE]
-        best_first = sorted(in_view or tags, key=lambda t: viewing_angle(x, y, t))
-        tag = best_first[attempt % len(best_first)]
+        if in_view:
+            order = sorted(in_view, key=lambda t: math.dist((x, y), t[:2]))
+        else:
+            order = sorted(tags, key=lambda t: viewing_angle(x, y, t))
+        tag = order[attempt % len(order)]
         return Action('relocalize', heading=math.atan2(tag[1] - y, tag[0] - x))
     return Action('sweep', target=waypoint)

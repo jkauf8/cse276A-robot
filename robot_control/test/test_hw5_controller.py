@@ -6,7 +6,7 @@ from robot_control.hw5_controller import CoverageController
 DT = 0.05
 HALF_TRACK = 0.3 / 2
 BOUNDS = (0.2, 0.2, 0.8, 0.8)
-TAGS = [(0.5, 1.7, -math.pi / 2), (0.5, -1.6, math.pi / 2)]
+TAGS = [(0.5, 1.7, -math.pi / 2), (0.5, -1.2, math.pi / 2)]
 LANES = [(0.2, 0.2), (0.2, 0.8), (0.5, 0.8), (0.5, 0.2), (0.8, 0.2), (0.8, 0.8)]
 
 
@@ -74,9 +74,9 @@ def test_with_no_tag_in_view_the_robot_turns_to_face_one_and_then_resumes_the_sw
     assert ctrl.counts['relocalize'] > 0
     assert math.dist(pose[:2], LANES[-1]) < 0.05
     assert ctrl.sweep.timeouts == 0
-    # the most head-on tag in range from (0.2, 0.2) is the one at (0.5, -1.6), behind the robot
+    # the nearest tag it can see from (0.2, 0.2) is the one at (0.5, -1.2), behind the robot
     _, x, y, theta = min(trace, key=lambda r: abs(r[0] - 9.5))
-    want = math.atan2(-1.6 - y, 0.5 - x)
+    want = math.atan2(-1.2 - y, 0.5 - x)
     assert abs(math.remainder(theta - want, 2 * math.pi)) < 0.15
 
 
@@ -97,7 +97,7 @@ def test_if_the_first_tag_never_shows_up_the_robot_tries_the_next_one():
                     if t < 17.0 and abs(math.remainder(th - math.atan2(tag[1] - y, tag[0] - x), 2 * math.pi)) < 0.15)
         return ticks >= 20
 
-    assert faced((0.5, -1.6)) and faced((0.5, 1.7))
+    assert faced((0.5, -1.2)) and faced((0.5, 1.7))
     assert ctrl.done
 
 
