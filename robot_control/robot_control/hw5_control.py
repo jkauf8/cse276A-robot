@@ -14,7 +14,7 @@ from robot_control.localization_control import LocalizationNode
 class CoverageNode(LocalizationNode):
     def __init__(self):
         super().__init__()
-        self.declare_parameter('min_turn_cmd', 0.38)  # smallest wheel command while spinning (lower stalls on carpet)
+        self.declare_parameter('min_turn_cmd', 0.38)
         self.declare_parameter('virtual_wall', [0.0, 0.0, 0.0, 0.0])
 
         def param(name):
@@ -27,7 +27,7 @@ class CoverageNode(LocalizationNode):
                               pos_tol=param('pos_tol'), final_checks=param('final_checks'),
                               min_turn_cmd=param('min_turn_cmd'))
 
-        tags = [(t[0], t[1], t[3]) for t in self.ekf.tag_map.values()]  # x, y, yaw
+        tags = [(t[0], t[1], t[3]) for t in self.ekf.tag_map.values()]
         self.ctrl = CoverageController(make_controller(self.ctrl.waypoints), make_controller, tags,
                                        tuple(param('virtual_wall')), feed=self.feed)
 

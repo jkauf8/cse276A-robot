@@ -4,7 +4,7 @@ from collections import Counter
 
 from hw5_coverage.layers import arbitrate
 
-LOOKAHEAD = 0.4  # m, aim this far ahead along the lane, so a lane started off the line is back on it within about a metre
+LOOKAHEAD = 0.4
 MAX_APPROACH = math.radians(10)  # steepest angle to rejoin the lane at, kept under the controller's 12 degree re-aim limit
 
 

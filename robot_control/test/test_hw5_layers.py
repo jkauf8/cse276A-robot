@@ -1,12 +1,9 @@
 import math
-import os
-
-import yaml
 
 from hw5_coverage.layers import arbitrate
 
 BOUNDS = (0.15, 0.30, 2.898, 2.50)  # x0, y0, x1, y1, not a square so the axes cannot be mixed up
-TAGS = [(1.0, 1.3, -math.pi / 2), (1.0, 3.0, -math.pi / 2)]  # x, y, yaw (the way the tag faces)
+TAGS = [(1.0, 1.3, -math.pi / 2), (1.0, 3.0, -math.pi / 2)]
 WAYPOINT = (1.5, 2.0)
 
 
@@ -21,24 +18,18 @@ def test_with_a_healthy_estimate_inside_the_walls_the_robot_sweeps():
 
 
 def test_a_stretch_without_a_tag_that_still_has_a_confident_estimate_does_not_interrupt_the_sweep():
-    assert decide(since_tag=15.0, sigma=0.04).kind == 'sweep'  # healthy lane ends go 13 s blind with sigma under 0.05
+    assert decide(since_tag=15.0, sigma=0.04).kind == 'sweep'
 
 
 def test_a_long_gap_or_a_growing_uncertainty_sends_the_robot_to_face_a_tag_it_can_see_head_on():
-    # the tag at (1.0, 1.3) is 0.3 m away, too close, so the one at (1.0, 3.0), 2 m straight up and facing down, is picked
     for action in (decide(since_tag=21.0), decide(sigma=0.08)):
         assert action.kind == 'relocalize'
         assert abs(action.heading - math.pi / 2) < 1e-9
 
 
 def test_at_the_top_end_of_lane_16_it_picks_a_tag_it_can_see_and_not_the_one_beside_it_seen_edge_on():
-    with open(os.path.join(os.path.dirname(__file__), '..', 'config', 'hw5_localization.yaml')) as f:
-        params = yaml.safe_load(f)['/**']['ros__parameters']
-    tags = params['tags']
-    tag_map = list(zip(tags['x'], tags['y'], tags['yaw']))
-    # at the top end of the lane, tag 7 is 0.68 m away along the wall, seen edge-on. Tag 9 on the left wall is 2.24 m away and
-    # 14 degrees off head-on: atan2(0.15 - -2.02, 2.136 - 2.678) = atan2(2.17, -0.542) = 1.8135
-    action = arbitrate((2.678, -2.02, 3.06), 0.03, 21.0, WAYPOINT, tag_map, params['virtual_wall'])
+    tags = [(2.136, -2.898, math.pi / 2), (2.898, -1.374, -math.pi), (2.136, 0.15, -math.pi / 2), (1.374, 0.15, -math.pi / 2)]  # tags 5, 7, 9, 10
+    action = arbitrate((2.678, -2.02, 3.06), 0.03, 21.0, WAYPOINT, tags, (0.0, -2.748, 2.678, 0.0))
     assert action.kind == 'relocalize'
     assert abs(action.heading - 1.8135) < 0.01
 
@@ -61,7 +52,6 @@ def test_a_lost_filter_stops_the_robot_whatever_else_is_true():
 
 
 def test_each_failed_attempt_to_find_a_tag_moves_on_to_the_next_most_head_on_tag():
-    # from (1, 1): both 1.5 to 2 m away, the east one faces west straight at the robot, the north one faces it 30 degrees off
     tags = [(2.5, 1.0, math.pi), (1.0, 3.0, -math.pi / 2 + math.radians(30))]
 
     def heading(attempt):
@@ -73,5 +63,5 @@ def test_each_failed_attempt_to_find_a_tag_moves_on_to_the_next_most_head_on_tag
 
 
 def test_a_tag_that_would_be_seen_edge_on_is_never_chosen_while_a_visible_one_exists():
-    tags = [(2.5, 1.0, math.pi / 2), (1.0, 3.0, -math.pi / 2)]  # the east tag faces north, so the robot sees it edge-on
+    tags = [(2.5, 1.0, math.pi / 2), (1.0, 3.0, -math.pi / 2)]
     assert abs(decide(since_tag=21.0, tags=tags).heading - math.pi / 2) < 1e-9

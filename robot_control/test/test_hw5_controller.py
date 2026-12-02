@@ -6,7 +6,7 @@ from robot_control.hw5_controller import CoverageController
 DT = 0.05
 HALF_TRACK = 0.3 / 2
 BOUNDS = (0.2, 0.2, 0.8, 0.8)
-TAGS = [(0.5, 1.7, -math.pi / 2), (0.5, -1.6, math.pi / 2)]  # x, y, yaw. From (0.2, 0.2), the one behind is 9.6 degrees off head-on, the one ahead 11.3
+TAGS = [(0.5, 1.7, -math.pi / 2), (0.5, -1.6, math.pi / 2)]
 LANES = [(0.2, 0.2), (0.2, 0.8), (0.5, 0.8), (0.5, 0.2), (0.8, 0.2), (0.8, 0.8)]
 
 
@@ -14,7 +14,7 @@ def wheel_cmds(v, w):
     return (v - w * HALF_TRACK, v + w * HALF_TRACK)
 
 
-def make_controller(waypoints):  # the tolerances and floors from config/hw5_localization.yaml
+def make_controller(waypoints):
     return Controller(waypoints, wheel_cmds, 0.55, 3.49, 1.0, min_cmd=0.30, deadband=0.10, turn_tol=math.radians(5),
                       reaim_tol=math.radians(12), pos_tol=0.03, final_checks=2, min_turn_cmd=0.38)
 
@@ -65,7 +65,7 @@ def test_when_the_estimate_jumps_past_the_wall_the_robot_comes_back_inside_and_s
     assert ctrl.done
     assert ctrl.counts['return_inside'] > 0
     assert math.dist(pose[:2], LANES[-1]) < 0.05
-    assert min(x for _, x, _, _ in trace) > -0.05  # the jump left it at x = 0.0, and recovery does not push it further out
+    assert min(x for _, x, _, _ in trace) > -0.05
 
 
 def test_with_no_tag_in_view_the_robot_turns_to_face_one_and_then_resumes_the_sweep():
@@ -117,47 +117,37 @@ def test_the_node_can_drive_it_like_the_plain_controller_and_log_which_layer_is_
     assert ctrl.done and ctrl.phase == 'stop'
 
 
-def test_a_lane_started_off_the_line_is_back_on_it_within_two_centimetres_by_one_and_a_half_metres():
+def drive_a_lane_after_a_kick(kick_y, kick_heading, read_at_x):
+    """Start a 2.5 m lane, kick the estimate once driving begins, and return the controller, the time since the kick and y at read_at_x."""
     ctrl = CoverageController(make_controller([(0.0, 0.0, 0.0), (2.5, 0.0, 0.0)]), make_controller, TAGS, (-1, -1, 3, 1))
     pose = [0.0, 0.0, 0.0]
-    t, kicked, y_at = 0.0, False, None
+    t, t_kick, y_at = 0.0, None, None
     for _ in range(4000):
         if ctrl.done:
             break
         t += DT
-        if not kicked and ctrl.phase == 'drive':
-            pose[1] -= 0.07  # 7 cm inside the lane and 5 degrees off, like the start of lane 0 in the first runs
-            pose[2] -= math.radians(5)
-            kicked = True
+        if t_kick is None and ctrl.phase == 'drive':
+            pose[1] += kick_y
+            pose[2] += kick_heading
+            t_kick = t
         left, right = ctrl.step(tuple(pose), t, 0.03, 1.0)
         v, w = (left + right) / 2, (right - left) / 0.3
         pose[0] += v * math.cos(pose[2]) * DT
         pose[1] += v * math.sin(pose[2]) * DT
         pose[2] += w * DT
-        if kicked and y_at is None and pose[0] >= 1.5:
+        if t_kick is not None and y_at is None and pose[0] >= read_at_x:
             y_at = pose[1]
+    return ctrl, t - t_kick, y_at
+
+
+def test_a_lane_started_off_the_line_is_back_on_it_within_two_centimetres_by_one_and_a_half_metres():
+    ctrl, _, y_at = drive_a_lane_after_a_kick(-0.07, -math.radians(5), 1.5)
     assert ctrl.done
     assert abs(y_at) < 0.02
 
 
 def test_a_lane_started_far_off_the_line_converges_without_stalling_in_re_aims():
-    ctrl = CoverageController(make_controller([(0.0, 0.0, 0.0), (2.5, 0.0, 0.0)]), make_controller, TAGS, (-1, -1, 3, 1))
-    pose = [0.0, 0.0, 0.0]
-    t, kicked, y_at, t_kick = 0.0, False, None, None
-    for _ in range(4000):
-        if ctrl.done:
-            break
-        t += DT
-        if not kicked and ctrl.phase == 'drive':
-            pose[1] -= 0.25  # a tag fix moved the estimate 25 cm sideways, as in lanes 14 and 16 of the full run
-            kicked, t_kick = True, t
-        left, right = ctrl.step(tuple(pose), t, 0.03, 1.0)
-        v, w = (left + right) / 2, (right - left) / 0.3
-        pose[0] += v * math.cos(pose[2]) * DT
-        pose[1] += v * math.sin(pose[2]) * DT
-        pose[2] += w * DT
-        if kicked and y_at is None and pose[0] >= 2.0:
-            y_at = pose[1]
+    ctrl, since_kick, y_at = drive_a_lane_after_a_kick(-0.25, 0.0, 2.0)
     assert ctrl.done and ctrl.timeouts == 0
-    assert t - t_kick < 30.0  # the full run lost 60 s per lane to the timeout
+    assert since_kick < 30.0
     assert abs(y_at) < 0.03

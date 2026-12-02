@@ -15,8 +15,8 @@ landmarks:
   10: [0.0, 1.524]
   11: [0.0, 0.762]
 inset: 0.15           # virtual wall, this far inside the left and right walls
-end_inset: 0.22       # and this far inside the top and bottom walls, so the robot stops short of the end tags
+end_inset: 0.22       # the same for the top and bottom walls, farther so the robot stops short of the end tags
 lane_spacing: 0.12    # requested spacing between sweep lanes
 body_width: 0.165     # robot width
-start: [0.15, 0.15]   # bottom-left corner of the allowed square
+start: [0.15, 0.15]   # the start mark, 15 cm in from the left and bottom walls
 start_heading_deg: 90 # facing the top wall, lanes run along y

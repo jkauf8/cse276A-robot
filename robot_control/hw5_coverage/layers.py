@@ -1,14 +1,14 @@
-"""Behavior layers in priority order (Lecture 16, subsumption). Highest first they are stop, boundary, relocalize and sweep."""
+"""Behavior layers in priority order (Lecture 16, subsumption): stop, return_inside, relocalize, sweep."""
 import math
 from dataclasses import dataclass
 
-SIGMA_RELOC = 0.07  # m, just over the 0.056 m that the filter stays under in healthy runs
-GAP_RELOC = 20.0  # s, healthy lane ends go up to 13 s without a tag
+SIGMA_RELOC = 0.07
+GAP_RELOC = 20.0
 SIGMA_STOP = 0.20
 GAP_STOP = 45.0
 BOUND_TOL = 0.05
 TAG_RANGE = (1.0, 2.8)  # m, closer tags are too close to see and farther ones are lost in the poor light
-TAG_MAX_ANGLE = math.radians(50)  # past this a tag is seen nearly edge-on
+TAG_MAX_ANGLE = math.radians(50)
 
 
 @dataclass(frozen=True)
