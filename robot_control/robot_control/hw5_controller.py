@@ -4,10 +4,13 @@ from collections import Counter
 
 from hw5_coverage.layers import arbitrate
 
+LOOKAHEAD = 0.4  # m, aim this far ahead along the lane, so a lane started off the line is back on it within about a metre
+
 
 class CoverageController:
     def __init__(self, sweep, make_controller, tags, bounds, feed=None):
         self.sweep, self.make_controller, self.tags, self.bounds = sweep, make_controller, tags, bounds
+        self.targets = list(sweep.waypoints)  # the real waypoints, the sweep's own list gets a moving aim point while driving
         self.feed = feed  # returns (sigma, seconds since a tag), so the node can keep calling step(pose, t)
         self.layer = 'sweep'
         self.counts = Counter()
@@ -45,6 +48,7 @@ class CoverageController:
             self.stop_reason = f'filter lost (sigma {sigma:.2f} m, {since_tag:.0f} s since a tag)'
             return (0.0, 0.0)
         if action.kind == 'sweep':
+            self.aim(pose)
             if self.hold_start is not None:
                 self.lost += t - self.hold_start
                 self.hold_start = self.override = None
@@ -60,3 +64,16 @@ class CoverageController:
             self.override, self.override_kind = self.make_controller([(*target, heading)]), action.kind
             self.override_start = t
         return self.override.step(pose, t - self.override_start)
+
+    def aim(self, pose):
+        i = self.sweep.i
+        if i >= len(self.targets):
+            return
+        gx, gy, theta = self.targets[i]
+        if self.sweep.phase == 'drive' and i > 0:
+            sx, sy, _ = self.targets[i - 1]
+            length = math.hypot(gx - sx, gy - sy)
+            ux, uy = (gx - sx) / length, (gy - sy) / length
+            along = min(max((pose[0] - sx) * ux + (pose[1] - sy) * uy, 0.0) + LOOKAHEAD, length)
+            gx, gy = sx + along * ux, sy + along * uy
+        self.sweep.waypoints[i] = (gx, gy, theta)

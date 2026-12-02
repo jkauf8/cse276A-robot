@@ -14,8 +14,9 @@ def wheel_cmds(v, w):
     return (v - w * HALF_TRACK, v + w * HALF_TRACK)
 
 
-def make_controller(waypoints):
-    return Controller(waypoints, wheel_cmds, 0.55, 3.49, 1.0)
+def make_controller(waypoints):  # the tolerances and floors from config/hw5_localization.yaml
+    return Controller(waypoints, wheel_cmds, 0.55, 3.49, 1.0, min_cmd=0.30, deadband=0.10, turn_tol=math.radians(5),
+                      reaim_tol=math.radians(12), pos_tol=0.03, final_checks=2, min_turn_cmd=0.38)
 
 
 def sweep_waypoints():
@@ -114,3 +115,26 @@ def test_the_node_can_drive_it_like_the_plain_controller_and_log_which_layer_is_
     state['sigma'] = 0.25
     assert ctrl.step(pose, 0.3) == (0.0, 0.0)
     assert ctrl.done and ctrl.phase == 'stop'
+
+
+def test_a_lane_started_off_the_line_is_back_on_it_within_two_centimetres_by_one_and_a_half_metres():
+    ctrl = CoverageController(make_controller([(0.0, 0.0, 0.0), (2.5, 0.0, 0.0)]), make_controller, TAGS, (-1, -1, 3, 1))
+    pose = [0.0, 0.0, 0.0]
+    t, kicked, y_at = 0.0, False, None
+    for _ in range(4000):
+        if ctrl.done:
+            break
+        t += DT
+        if not kicked and ctrl.phase == 'drive':
+            pose[1] -= 0.07  # 7 cm inside the lane and 5 degrees off, like the start of lane 0 in the first runs
+            pose[2] -= math.radians(5)
+            kicked = True
+        left, right = ctrl.step(tuple(pose), t, 0.03, 1.0)
+        v, w = (left + right) / 2, (right - left) / 0.3
+        pose[0] += v * math.cos(pose[2]) * DT
+        pose[1] += v * math.sin(pose[2]) * DT
+        pose[2] += w * DT
+        if kicked and y_at is None and pose[0] >= 1.5:
+            y_at = pose[1]
+    assert ctrl.done
+    assert abs(y_at) < 0.02
