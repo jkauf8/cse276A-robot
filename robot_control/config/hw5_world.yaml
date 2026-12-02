@@ -2,9 +2,9 @@
 # 12 AprilTags, 3 per wall at 1/4, 1/2 and 3/4 of the wall, centred 0.12 m high and facing inward. Replace with tape-measured values.
 arena: 3.048          # side of the square (10 ft)
 landmarks:
-  0: [0.762, 0.0]     # bottom wall, x increasing
-  1: [1.524, 0.0]
-  2: [2.286, 0.0]
+  0: [0.762, -0.0254] # bottom wall, x increasing, set back 1 in from the tape
+  1: [1.524, -0.0254]
+  2: [2.286, -0.0254]
   3: [3.048, 0.762]   # right wall, y increasing
   4: [3.048, 1.524]
   5: [3.048, 2.286]

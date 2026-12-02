@@ -6,6 +6,8 @@ from hw5_coverage.layers import arbitrate
 
 LOOKAHEAD = 0.4
 MAX_APPROACH = math.radians(10)  # steepest angle to rejoin the lane at, kept under the controller's 12 degree re-aim limit
+LOOK_BUDGET = 15.0  # s spent looking for a tag before giving up and sweeping on
+LOOK_COOLDOWN = 20.0  # s of sweeping before it may look again
 
 
 class CoverageController:
@@ -19,6 +21,8 @@ class CoverageController:
         self.override = None
         self.override_kind = ''
         self.attempt = 0
+        self.look_start = None
+        self.no_look_until = 0.0
         self.override_start = 0.0
         self.hold_start = None
         self.lost = 0.0  # total time the sweep spent suppressed, so its clocks and timeouts ignore it
@@ -42,11 +46,18 @@ class CoverageController:
         waypoint = self.sweep.waypoints[min(self.sweep.i, len(self.sweep.waypoints) - 1)][:2]
         if self.override is not None and self.override.done and self.override_kind == 'relocalize':
             self.attempt += 1  # it turned to face the tag and still saw nothing
-        action = arbitrate(pose, sigma, since_tag, waypoint, self.tags, self.bounds, self.attempt)
+        action = arbitrate(pose, sigma, since_tag, waypoint, self.tags, self.bounds, self.attempt, t >= self.no_look_until)
+        if action.kind != 'relocalize':
+            self.look_start = None
+        elif self.look_start is None:
+            self.look_start = t
+        elif t - self.look_start > LOOK_BUDGET:
+            self.look_start, self.no_look_until = None, t + LOOK_COOLDOWN
+            action = arbitrate(pose, sigma, since_tag, waypoint, self.tags, self.bounds, self.attempt, False)
         self.counts[action.kind] += 1
         self.layer = action.kind
         if action.kind == 'stop':
-            self.stop_reason = f'filter lost (sigma {sigma:.2f} m, {since_tag:.0f} s since a tag)'
+            self.stop_reason = f'filter lost (sigma {sigma:.2f} m)'
             return (0.0, 0.0)
         if action.kind == 'sweep':
             self.aim(pose)

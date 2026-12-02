@@ -37,7 +37,7 @@ def test_tag_map_has_every_tag_in_the_start_frame_facing_inward(world, tmp_path)
     tags = params['tags']
     assert tags['ids'] == list(range(12))
     by_id = {i: (x, y, yaw) for i, x, y, yaw in zip(tags['ids'], tags['x'], tags['y'], tags['yaw'])}
-    assert by_id[0] == pytest.approx((-0.15, -0.612, 0.0), abs=1e-3)
+    assert by_id[0] == pytest.approx((-0.1754, -0.612, 0.0), abs=1e-3)  # on the floor at (0.762, -0.0254), set back an inch from the tape
     assert by_id[4] == pytest.approx((1.374, -2.898, math.pi / 2), abs=1e-3)
     assert by_id[7][:2] == pytest.approx((2.898, -1.374), abs=1e-3)
     assert abs(by_id[7][2]) == pytest.approx(math.pi, abs=1e-3)
